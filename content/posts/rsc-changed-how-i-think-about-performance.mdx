@@ -1,0 +1,44 @@
+---
+title: "React Server Components 讓我重新理解前端效能"
+description: "RSC 不只是 SSR 的進化版。它改變了我們思考資料、bundle size 與渲染邊界的方式。實測數據與心得分享。"
+author: "Alex Chen"
+date: "2026-01-20"
+tags: ["軟體開發", "React", "Performance", "Web"]
+cover: "/covers/rsc-performance.png"
+coverAlt: "Abstract web performance and rendering layers illustration"
+---
+
+當我第一次接觸 React Server Components (RSC) 時，以為它只是 server-side rendering 換個名字。實際用過之後才發現，它重新定義了「哪些程式碼需要送到瀏覽器」這個根本問題。
+
+## Bundle Size 的勝利
+
+傳統做法中，即使一個 component 只在 server 跑一次，它的程式碼（還有它的相依套件）也會被打包進 client bundle。RSC 改變了這點：
+
+- Server Components 的程式碼**完全不會**進入 client bundle
+- 重型的 library（如 markdown parser、syntax highlighter）留在 server
+
+我們把一個內容頁從 **migration 前 480KB** 降到 **migration 後 190KB** 的 JS，互動延遲明顯改善。
+
+## 影片與圖片的 Lazy Loading
+
+效能不只靠 RSC。媒體載入策略同樣關鍵：
+
+```tsx
+// 圖片預設 lazy loading，避免阻塞首屏
+<img src="/cover.png" alt="封面" loading="lazy" decoding="async" />
+
+// 影片用 preload="none"，使用者點擊才載入
+<video src="/demo.mp4" controls preload="none" />
+```
+
+> 首屏只載入「使用者真正會看到」的東西，其餘等到需要時再進場。這是感知效能的核心。
+
+## 渲染邊界的思維
+
+RSC 強迫你思考一個問題：**這段 UI 真的需要互動嗎？**
+
+如果只是展示資料，就讓它留在 server。只有真正需要 state、event handler 的部分才標上 `"use client"`。這種「預設 server、必要才 client」的心智模型，讓整體架構更乾淨。
+
+## 結語
+
+RSC 的學習曲線確實存在，邊界劃分也需要練習。但一旦習慣，你會發現效能優化從「事後補救」變成「架構的一部分」。

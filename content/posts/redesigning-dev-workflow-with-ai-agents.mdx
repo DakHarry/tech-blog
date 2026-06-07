@@ -1,0 +1,52 @@
+---
+title: "用 AI Agents 重新設計開發工作流"
+description: "從單純的 chatbot 到能自主規劃、執行任務的 AI agents，我們的開發流程正在被重新定義。這篇分享我在團隊導入 agentic workflow 的實戰心得。"
+author: "Alex Chen"
+date: "2026-05-28"
+tags: ["AI", "開發流程", "Productivity"]
+cover: "/covers/ai-agents.png"
+coverAlt: "抽象的 AI agent 神經網路節點示意圖"
+---
+
+過去一年，AI 對軟體開發的影響從「自動補全」進化到「自主執行」。我們團隊開始把 **AI agents** 當成真正的協作成員，而不只是更聰明的搜尋框。這篇文章記錄我們的轉變過程，以及踩過的坑。
+
+## 從 Chatbot 到 Agent
+
+最大的心態轉變，是停止把 AI 當成「一問一答」的工具。Agent 的核心差異在於它能夠：
+
+- 自主拆解任務（task decomposition）
+- 呼叫工具與外部 API（tool calling）
+- 根據執行結果調整下一步（reflection）
+
+> The best agents don't just answer questions — they take actions, observe the results, and iterate. That feedback loop is where the real value lives.
+
+## 我們的導入策略
+
+我們沒有一次全面導入，而是先從風險最低的環節開始：
+
+1. **程式碼審查輔助** — agent 先掃過 PR，標出潛在問題
+2. **測試生成** — 針對新函式自動補上 unit tests
+3. **文件同步** — code 改了，文件跟著更新
+
+```ts
+// 一個簡化的 agent 任務迴圈
+async function runAgent(goal: string) {
+  let context = await gatherContext(goal)
+  while (!isComplete(context)) {
+    const action = await planNextStep(context)
+    const result = await executeTool(action)
+    context = updateContext(context, result)
+  }
+  return context.output
+}
+```
+
+## 踩過的坑
+
+不是所有任務都適合交給 agent。我們發現**邊界明確、可驗證結果**的任務成功率最高；而需要大量隱性知識或跨團隊溝通的任務，人仍然不可取代。
+
+關鍵不是「AI 取代工程師」，而是「工程師重新分配自己的注意力」——把時間花在判斷、設計與權衡上。
+
+## 結語
+
+Agentic workflow 還很早期，但方向已經很清楚。與其抗拒，不如及早建立團隊的使用規範與評估方式。下一篇我會分享我們如何衡量 agent 的實際產出價值。

@@ -1,0 +1,53 @@
+---
+title: "Clean Architecture in Practice: Lessons from a Real Codebase"
+description: "Clean architecture sounds great on paper, but applying it to a shipping product is messier. Here's what actually held up and what we threw away."
+author: "Alex Chen"
+date: "2026-03-02"
+tags: ["軟體開發", "Architecture", "Best Practices"]
+cover: "/covers/clean-architecture.png"
+coverAlt: "Abstract layered software architecture illustration"
+---
+
+I've read every clean architecture book on the shelf. But theory and a production codebase under deadline pressure are two very different things. Here's what survived contact with reality.
+
+## The Core Idea Still Holds
+
+Dependencies should point inward. Your business logic shouldn't know whether data comes from Postgres, an API, or a CSV file. This principle saved us more than once when we swapped our database layer with almost no changes to the domain.
+
+```ts
+// Domain layer knows nothing about infrastructure
+interface UserRepository {
+  findById(id: string): Promise<User | null>
+  save(user: User): Promise<void>
+}
+
+// Infrastructure implements the contract
+class PostgresUserRepository implements UserRepository {
+  async findById(id: string) {
+    /* ... */
+  }
+  async save(user: User) {
+    /* ... */
+  }
+}
+```
+
+## What We Over-Engineered
+
+Early on, we created an abstraction for everything. Use cases, gateways, presenters, DTOs at every boundary. For a small team, this was **death by indirection**.
+
+> Abstraction has a cost. Every layer you add is a layer someone has to read, understand, and maintain. Add them when the pain is real, not when a diagram says so.
+
+We eventually collapsed several layers. The codebase got *smaller* and easier to navigate without losing testability.
+
+## The Pragmatic Middle Ground
+
+Here's the balance we landed on:
+
+1. **Keep the domain pure** — no framework imports in core logic
+2. **Allow thin layers** — don't wrap every call in three interfaces
+3. **Optimize for deletion** — code that's easy to delete is code that's easy to change
+
+## Takeaway
+
+Clean architecture is a direction, not a destination. Pull toward separation of concerns, but let the size of your team and product decide how far you go.
